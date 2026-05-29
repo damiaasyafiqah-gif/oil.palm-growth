@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oil Palm Growth Simulator</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-orange: #ff6b35;
+            --primary-green: #4caf50;
+            --text-color: #ffffff;
+            --text-secondary: #b0b0b0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            text-align: center;
+            border: 1px solid #333;
+        }
+
+        h1 {
+            color: var(--primary-orange);
+            margin-bottom: 5px;
+            font-size: 1.8rem;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+
+        /* Slider Styling */
+        .slider-container {
+            margin: 30px 0;
+            position: relative;
+        }
+
+        .slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 12px;
+            border-radius: 10px;
+            background: #333;
+            outline: none;
+            transition: background 0.3s;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: var(--primary-orange);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(255, 107, 53, 0.5);
+            transition: transform 0.1s;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .month-display {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--primary-green);
+            margin-top: 10px;
+        }
+
+        /* Content Card */
+        .status-card {
+            background: #252525;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 5px solid var(--primary-orange);
+            text-align: left;
+        }
+
+        .status-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-orange);
+            margin-bottom: 10px;
+        }
+
+        .status-desc {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        /* Visual Box Placeholder */
+        .visual-box {
+            width: 100%;
+            height: 180px;
+            background: #2d2d2d;
+            margin-top: 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #444;
+        }
+
+        .visual-icon {
+            font-size: 4rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>GROWTH SIMULATOR</h1>
+        <div class="subtitle">Sustainable & Resilient Oil Palm Module</div>
+
+        <div class="slider-container">
+            <input type="range" min="0" max="36" value="0" class="slider" id="ageSlider">
+            <div class="month-display"><span id="monthValue">0</span> Months</div>
+        </div>
+
+        <div class="visual-box">
+            <div id="visualIcon" class="visual-icon">🌱</div>
+        </div>
+
+        <div class="status-card">
+            <div id="statusTitle" class="status-title">Pre-Nursery Stage</div>
+            <div id="statusDesc" class="status-desc">Young seedlings are cultivated in small polybags for the first 1 to 3 months. Management focuses on intensive watering, manual weed control, and protecting seedlings from micro-pests and scorching sunlight.</div>
+        </div>
+    </div>
+
+    <script>
+        const slider = document.getElementById('ageSlider');
+        const monthValue = document.getElementById('monthValue');
+        const statusTitle = document.getElementById('statusTitle');
+        const statusDesc = document.getElementById('statusDesc');
+        const visualIcon = document.getElementById('visualIcon');
+
+        // Growth Stage Data (Full English)
+        const growthData = [
+            {
+                maxMonth: 3,
+                title: "Pre-Nursery Stage (1 - 3 Months)",
+                desc: "Young seedlings are kept in small polybags. Focus is on adequate daily irrigation, light shading, and close monitoring to ensure proper early root development and survival.",
+                icon: "🌱"
+            },
+            {
+                maxMonth: 12,
+                title: "Main Nursery Stage (4 - 12 Months)",
+                desc: "Seedlings are transplanted into larger polybags. Balanced fertilizer applications are strictly scheduled to enhance frond growth and establish a robust root architecture before field planting.",
+                icon: "🌿"
+            },
+            {
+                maxMonth: 24,
+                title: "Immature Stage / TBM (13 - 24 Months)",
+                desc: "Palms are transferred to the main field. Palms grow aggressively but are not yet economically productive. Management focuses on optimal fertilization, establishing cover crops, and pest control (e.g., rhinoceros beetles and rodents).",
+                icon: "🌴"
+            },
+            {
+                maxMonth: 36,
+                title: "Early Harvesting Stage (25 - 36 Months)",
+                desc: "Reaching 30 to 36 months of age, the oil palm trees begin to produce viable Fresh Fruit Bunches (FFB) ready for the first harvest. This marks the beginning of the plantation's economic lifecycle.",
+                icon: "👑"
+            }
+        ];
+
+        slider.oninput = function() {
+            const val = parseInt(this.value);
+            monthValue.innerHTML = val;
+
+            // Find matching stage data based on slider value
+            const stage = growthData.find(data => val <= data.maxMonth);
+            
+            if(stage) {
+                statusTitle.innerHTML = stage.title;
+                statusDesc.innerHTML = stage.desc;
+                visualIcon.innerHTML = stage.icon;
+            }
+        }
+    </script>
+</body>
+</html>
